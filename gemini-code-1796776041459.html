@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulator & Kalkulator Sel Volta</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #0b1120;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --border: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 24px 16px;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 24px;
+    }
+
+    header h1 {
+      font-size: 1.75rem;
+      margin-bottom: 6px;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 820px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .card h2 {
+      font-size: 1.1rem;
+      margin-bottom: 14px;
+      color: var(--accent);
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    select, button {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    button {
+      background: var(--accent);
+      color: #062033;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      margin-top: 4px;
+    }
+
+    button:hover {
+      filter: brightness(1.08);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .stat-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .stat-value {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .volt-highlight {
+      color: var(--accent-2);
+    }
+
+    .details {
+      margin-top: 16px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      font-size: 0.92rem;
+    }
+
+    .details p + p {
+      margin-top: 8px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin-left: 6px;
+    }
+
+    .badge-anode {
+      background: rgba(245, 158, 11, 0.2);
+      color: var(--warn);
+    }
+
+    .badge-cathode {
+      background: rgba(34, 197, 94, 0.2);
+      color: var(--accent-2);
+    }
+
+    svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      background: var(--card-2);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .flow-arrow {
+      font-size: 13px;
+      font-weight: 700;
+      fill: var(--accent);
+    }
+
+    .label-text {
+      font-size: 12px;
+      fill: #e2e8f0;
+    }
+
+    .muted-text {
+      font-size: 11px;
+      fill: #94a3b8;
+    }
+
+    .note {
+      margin-top: 10px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Simulator &amp; Kalkulator Sel Volta</h1>
+      <p>Pilih dua logam elektroda (kondisi standar 298 K, 1 M) untuk menghitung potensial sel, arah aliran elektron, dan reaksi redoks.</p>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <h2>Pengaturan Elektroda</h2>
+
+        <div class="controls">
+          <div>
+            <label for="metalA">Elektroda Kiri</label>
+            <select id="metalA"></select>
+          </div>
+          <div>
+            <label for="metalB">Elektroda Kanan</label>
+            <select id="metalB"></select>
+          </div>
+        </div>
+
+        <button id="swapBtn" type="button">Tukar Posisi Elektroda</button>
+
+        <div class="stats">
+          <div class="stat-box">
+            <div class="stat-label">Potensial Sel Standar (E°sel)</div>
+            <div class="stat-value volt-highlight" id="eCellVal">-</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Spontanitas Reaksi</div>
+            <div class="stat-value" id="spontVal">-</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Anoda (Oksidasi / −)</div>
+            <div class="stat-value" id="anodeVal">-</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Katoda (Reduksi / +)</div>
+            <div class="stat-value" id="cathodeVal">-</div>
+          </div>
+        </div>
+
+        <div class="details">
+          <p><strong>Reaksi Oksidasi (Anoda):</strong> <span id="oxRxn">-</span></p>
+          <p><strong>Reaksi Reduksi (Katoda):</strong> <span id="redRxn">-</span></p>
+          <p><strong>Reaksi Sel Total:</strong> <span id="totalRxn">-</span></p>
+          <p><strong>Notasi Sel:</strong> <code id="cellNotation">-</code></p>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Diagram Sel Volta</h2>
+        <svg id="cellSvg" viewBox="0 0 600 370" role="img" aria-label="Diagram Sel Volta">
+          <!-- Kabel & Voltmeter -->
+          <line x1="150" y1="140" x2="150" y2="55" stroke="#94a3b8" stroke-width="4" />
+          <line x1="150" y1="55" x2="450" y2="55" stroke="#94a3b8" stroke-width="4" />
+          <line x1="450" y1="55" x2="450" y2="140" stroke="#94a3b8" stroke-width="4" />
+
+          <!-- Kotak Voltmeter -->
+          <rect x="255" y="30" width="90" height="46" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
+          <text x="300" y="50" text-anchor="middle" class="muted-text">VOLTMETER</text>
+          <text x="300" y="67" text-anchor="middle" class="flow-arrow" id="svgVolt">0.00 V</text>
+
+          <!-- Panah Aliran Elektron -->
+          <text x="300" y="22" text-anchor="middle" class="flow-arrow" id="electronFlow">e⁻ mengalir dari Kiri ke Kanan</text>
+
+          <!-- Jembatan Garam -->
+          <path d="M 225 180 L 225 125 Q 225 105 245 105 L 355 105 Q 375 105 375 125 L 375 180"
+                fill="none" stroke="#eab308" stroke-width="18" stroke-linecap="round" opacity="0.35" />
+          <path d="M 225 180 L 225 125 Q 225 105 245 105 L 355 105 Q 375 105 375 125 L 375 180"
+                fill="none" stroke="#facc15" stroke-width="3" stroke-dasharray="6,6" />
+          <text x="300" y="123" text-anchor="middle" class="label-text">Jembatan Garam</text>
+          <text x="300" y="138" text-anchor="middle" class="muted-text">Kation → Katoda | Anion → Anoda</text>
+
+          <!-- Gelas Kimia Kiri -->
+          <rect x="75" y="170" width="150" height="155" rx="10" fill="#0ea5e9" fill-opacity="0.12" stroke="#38bdf8" stroke-width="2" />
+          <rect x="77" y="215" width="146" height="108" rx="8" fill="#38bdf8" fill-opacity="0.18" />
+          <text x="150" y="343" text-anchor="middle" class="label-text" id="leftSolLabel">Larutan Elektrolit</text>
+
+          <!-- Gelas Kimia Kanan -->
+          <rect x="375" y="170" width="150" height="155" rx="10" fill="#0ea5e9" fill-opacity="0.12" stroke="#38bdf8" stroke-width="2" />
+          <rect x="377" y="215" width="146" height="108" rx="8" fill="#38bdf8" fill-opacity="0.18" />
+          <text x="450" y="343" text-anchor="middle" class="label-text" id="rightSolLabel">Larutan Elektrolit</text>
+
+          <!-- Batang Elektroda -->
+          <rect x="138" y="135" width="24" height="135" rx="4" fill="#cbd5e1" stroke="#475569" stroke-width="2" />
+          <rect x="438" y="135" width="24" height="135" rx="4" fill="#cbd5e1" stroke="#475569" stroke-width="2" />
+
+          <!-- Label Elektroda -->
+          <text x="150" y="196" text-anchor="middle" class="flow-arrow" id="leftRole">-</text>
+          <text x="150" y="288" text-anchor="middle" class="label-text" id="leftMetalLabel">Zn</text>
+
+          <text x="450" y="196" text-anchor="middle" class="flow-arrow" id="rightRole">-</text>
+          <text x="450" y="288" text-anchor="middle" class="label-text" id="rightMetalLabel">Cu</text>
+        </svg>
+        <p class="note">
+          Catatan: Nilai potensial reduksi standar ($E^\circ_{\text{red}}$) menggunakan acuan elektroda hidrogen standar (SHE = 0,00 V) pada 25 °C.
+        </p>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const ELECTRODES = [
+      { symbol: "Zn", name: "Seng (Zn)", ion: "Zn²⁺", eRed: -0.76, n: 2 },
+      { symbol: "Cu", name: "Tembaga (Cu)", ion: "Cu²⁺", eRed: 0.34, n: 2 },
+      { symbol: "Ag", name: "Perak (Ag)", ion: "Ag⁺", eRed: 0.80, n: 1 },
+      { symbol: "Fe", name: "Besi (Fe)", ion: "Fe²⁺", eRed: -0.44, n: 2 },
+      { symbol: "Mg", name: "Magnesium (Mg)", ion: "Mg²⁺", eRed: -2.37, n: 2 },
+      { symbol: "Al", name: "Aluminium (Al)", ion: "Al³⁺", eRed: -1.66, n: 3 },
+      { symbol: "Ni", name: "Nikel (Ni)", ion: "Ni²⁺", eRed: -0.25, n: 2 },
+      { symbol: "Pb", name: "Timbal (Pb)", ion: "Pb²⁺", eRed: -0.13, n: 2 }
+    ];
+
+    const metalASelect = document.getElementById("metalA");
+    const metalBSelect = document.getElementById("metalB");
+    const swapBtn = document.getElementById("swapBtn");
+
+    function populateSelects() {
+      ELECTRODES.forEach((m, idx) => {
+        const optA = new Option(`${m.name} (${m.eRed >= 0 ? "+" : ""}${m.eRed.toFixed(2)} V)`, idx);
+        const optB = new Option(`${m.name} (${m.eRed >= 0 ? "+" : ""}${m.eRed.toFixed(2)} V)`, idx);
+        metalASelect.add(optA);
+        metalBSelect.add(optB);
+      });
+      metalASelect.value = "0"; // Zn
+      metalBSelect.value = "1"; // Cu
+    }
+
+    function gcd(a, b) {
+      return b === 0 ? a : gcd(b, a % b);
+    }
+
+    function lcm(a, b) {
+      return (a * b) / gcd(a, b);
+    }
+
+    function formatCoeff(k) {
+      return k === 1 ? "" : String(k);
+    }
+
+    function updateSimulation() {
+      const a = ELECTRODES[Number(metalASelect.value)];
+      const b = ELECTRODES[Number(metalBSelect.value)];
+
+      document.getElementById("leftMetalLabel").textContent = a.symbol;
+      document.getElementById("rightMetalLabel").textContent = b.symbol;
+      document.getElementById("leftSolLabel").textContent = `Larutan ${a.ion} (1 M)`;
+      document.getElementById("rightSolLabel").textContent = `Larutan ${b.ion} (1 M)`;
+
+      if (a.symbol === b.symbol) {
+        document.getElementById("eCellVal").textContent = "0.00 V";
+        document.getElementById("spontVal").textContent = "Tidak (E° = 0)";
+        document.getElementById("anodeVal").textContent = "Tidak ada";
+        document.getElementById("cathodeVal").textContent = "Tidak ada";
+        document.getElementById("oxRxn").textContent = "-";
+        document.getElementById("redRxn").textContent = "-";
+        document.getElementById("totalRxn").textContent = "Tidak ada selisih potensial";
+        document.getElementById("cellNotation").textContent = `${a.symbol}(s) | ${a.ion}(aq) || ${a.ion}(aq) | ${a.symbol}(s)`;
+        document.getElementById("svgVolt").textContent = "0.00 V";
+        document.getElementById("electronFlow").textContent = "Tidak ada aliran elektron (potensial sama)";
+        document.getElementById("leftRole").textContent = "=";
+        document.getElementById("rightRole").textContent = "=";
+        return;
+      }
+
+      // E°red lebih kecil -> Anoda (oksidasi); E°red lebih besar -> Katoda (reduksi)
+      const leftIsAnode = a.eRed < b.eRed;
+      const anode = leftIsAnode ? a : b;
+      const cathode = leftIsAnode ? b : a;
+
+      const eCell = cathode.eRed - anode.eRed;
+      const electrons = lcm(anode.n, cathode.n);
+      const oxMult = electrons / anode.n;
+      const redMult = electrons / cathode.n;
+
+      document.getElementById("eCellVal").textContent = `+${eCell.toFixed(2)} V`;
+      document.getElementById("spontVal").textContent = eCell > 0 ? "Spontan" : "Tidak Spontan";
+      document.getElementById("anodeVal").textContent = `${anode.symbol} (${anode.eRed.toFixed(2)} V)`;
+      document.getElementById("cathodeVal").textContent = `${cathode.symbol} (+${cathode.eRed.toFixed(2)} V)`;
+
+      const oxStr = `${formatCoeff(oxMult)}${anode.symbol}(s) → ${formatCoeff(oxMult)}${anode.ion}(aq) + ${electrons}e⁻`;
+      const redStr = `${formatCoeff(redMult)}${cathode.ion}(aq) + ${electrons}e⁻ → ${formatCoeff(redMult)}${cathode.symbol}(s)`;
+      const totalStr = `${formatCoeff(oxMult)}${anode.symbol}(s) + ${formatCoeff(redMult)}${cathode.ion}(aq) → ${formatCoeff(oxMult)}${anode.ion}(aq) + ${formatCoeff(redMult)}${cathode.symbol}(s)`;
+      const notationStr = `${anode.symbol}(s) | ${anode.ion}(1 M) || ${cathode.ion}(1 M) | ${cathode.symbol}(s)`;
+
+      document.getElementById("oxRxn").textContent = oxStr;
+      document.getElementById("redRxn").textContent = redStr;
+      document.getElementById("totalRxn").textContent = totalStr;
+      document.getElementById("cellNotation").textContent = notationStr;
+
+      document.getElementById("svgVolt").textContent = `${eCell.toFixed(2)} V`;
+      document.getElementById("electronFlow").textContent = leftIsAnode
+        ? "e⁻ mengalir dari Kiri (Anoda −) ke Kanan (Katoda +)"
+        : "e⁻ mengalir dari Kanan (Anoda −) ke Kiri (Katoda +)";
+
+      document.getElementById("leftRole").textContent = leftIsAnode ? "ANODA (−)" : "KATODA (+)";
+      document.getElementById("rightRole").textContent = leftIsAnode ? "KATODA (+)" : "ANODA (−)";
+    }
+
+    metalASelect.addEventListener("change", updateSimulation);
+    metalBSelect.addEventListener("change", updateSimulation);
+    swapBtn.addEventListener("click", () => {
+      const temp = metalASelect.value;
+      metalASelect.value = metalBSelect.value;
+      metalBSelect.value = temp;
+      updateSimulation();
+    });
+
+    populateSelects();
+    updateSimulation();
+  </script>
+</body>
+</html>
